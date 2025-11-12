@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lycithia — Summoned Tracker v2.2 (Black•Gold•Blue)</title>
+<style>
+  :root{
+    --bg0:#0b0d12; --bg1:#111522; --card:#151a26; --soft:#101521;
+    --ink:#eaeef7; --muted:#aeb6c7; --gold:#d7b75e; --line:#283147;
+    --blue:#4ab7ff; --red:#b93131; --whitegold:#e7d9a8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 15% -10%,#151b2b,#0b0d12 55%,#090b10);color:var(--ink);
+            font-family:ui-sans-serif, Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif}
+  .wrap{display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+  header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;
+          padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0c101a 0%,#0b0d12 70%,#0c101a 100%)}
+  header h1{margin:0;font-size:18px;letter-spacing:.3px}
+  header .pill{padding:6px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px}
+  header .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:12px;cursor:pointer}
+  button:hover{outline:1px solid rgba(255,255,255,.06);background:#1a2130}
+  button.primary{background:var(--gold);color:#14140f;border-color:#8e7a38;font-weight:700}
+  button.danger{background:#2a1518;border-color:#4c1e24;color:#ffb4b4}
+  .hint{font-size:12px;color:var(--muted)}
+  aside{border-right:1px solid var(--line);padding:14px;background:rgba(18,22,34,.9)}
+  .panel{background:linear-gradient(180deg,#111728,#0f1422);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+  .panel h3{margin:0 0 10px 0;font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  input[type="text"],input[type="number"],select,textarea{width:100%;background:#0f1422;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:10px}
+  textarea{min-height:84px}
+  label{font-size:12px;color:var(--muted);display:block;margin:4px 0}
+  main{padding:14px}
+  .card{background:linear-gradient(180deg,#111728,#0f1422);border:1px solid var(--line);border-radius:18px;margin-bottom:12px}
+  .card .hd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card .bd{padding:12px 14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-block;padding:6px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+  .stat{background:#0f1422;border:1px solid var(--line);padding:10px 12px;border-radius:12px;min-width:118px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .kpi{font-size:12px;color:var(--muted)}
+  .log{height:300px;overflow:auto;background:#0f1422;border:1px solid var(--line);border-radius:12px;padding:10px;
+       font-family:UI-monospace, Menlo, Consolas, monospace;font-size:12px}
+  .entry{margin:0 0 8px 0;line-height:1.35}
+  .small{font-size:12px;color:var(--muted)}
+
+  /* Faith/Corruption slider + scale */
+  .fcwrap{display:grid;grid-template-columns:1fr;gap:8px}
+  .fcrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .scale{display:grid;grid-template-columns:repeat(21,1fr);gap:2px;user-select:none}
+  .scale span{font-size:10px;color:var(--muted);text-align:center;opacity:.75}
+  .scale span.active{font-weight:800;opacity:1;text-shadow:0 0 6px rgba(215,183,94,.35)}
+  .scale span.faith{color:var(--blue);text-shadow:0 0 10px rgba(74,183,255,.55)}
+  .scale span.neutral{color:var(--whitegold);text-shadow:0 0 8px rgba(231,217,168,.55)}
+  .scale span.corr{color:var(--red);text-shadow:0 0 10px rgba(185,49,49,.55)}
+  input[type="range"]{width:100%;height:18px;background:transparent}
+  input[type="range"]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--red),var(--whitegold) 50%,var(--blue));border:1px solid var(--gold);border-radius:999px}
+  input[type="range"]::-webkit-slider-thumb{appearance:none;height:18px;width:18px;border-radius:50%;background:#111;border:2px solid var(--gold);margin-top:-6px;box-shadow:0 0 10px rgba(212,182,80,.45)}
+  input[type="range"]::-moz-range-track{height:6px;background:linear-gradient(90deg,var(--red),var(--whitegold) 50%,var(--blue));border:1px solid var(--gold);border-radius:999px}
+  input[type="range"]::-moz-range-thumb{height:18px;width:18px;border-radius:50%;background:#111;border:2px solid var(--gold);box-shadow:0 0 10px rgba(212,182,80,.45)}
+  @media (max-width: 980px){ .wrap{grid-template-columns:1fr} aside{order:2} main{order:1} .scale span{font-size:9px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🌍 Lycithia — Summoned Tracker <span class="pill">v2.2 • Black•Gold•Blue</span></h1>
+      <div class="hint">Phone-ready • Offline • 4 Weeks = 1 Month • Lye: 10K→1Ir, 5Ir→1G</div>
+    </div>
+    <div class="row">
+      <button id="saveBtn">Save</button>
+      <button id="loadBtn">Load</button>
+      <button id="resetBtn" class="danger">Reset</button>
+      <button id="exportBtn">Export Notes</button>
+    </div>
+  </header>
+
+  <aside>
+    <div class="panel">
+      <h3>Identity</h3>
+      <div class="grid2">
+        <div>
+          <label>Player / Summoned Name</label>
+          <input id="nameInput" type="text" placeholder="Your hero name"/>
+        </div>
+        <div>
+          <label>Race</label>
+          <select id="raceSelect"></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="fillRace" class="primary">Fill Race Buffs</button>
+      </div>
+      <div style="margin-top:8px">
+        <label>Race Buff</label>
+        <textarea id="raceBuff" placeholder="Auto-filled by race selection; edit as needed."></textarea>
+      </div>
+      <div style="margin-top:8px">
+        <label>Race Combat Stats</label>
+        <textarea id="raceCombat" placeholder="Auto-filled baseline combat notes for the race."></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Vitals</h3>
+      <div class="grid3">
+        <div class="stat"><b><input id="hp" type="number" min="0" value="6"/></b><span class="kpi">Hearts</span></div>
+        <div class="stat"><b><input id="rep" type="number" min="0" value="0"/></b><span class="kpi">Rep</span></div>
+        <div class="stat"><b><input id="influence" type="number" min="0" value="0"/></b><span class="kpi">Influence</span></div>
+      </div>
+
+      <div class="fcwrap" style="margin-top:10px">
+        <label>Faith ⇄ Corruption</label>
+        <div id="fcScale" class="scale"></div>
+        <input id="fcSlider" type="range" min="-10" max="10" value="0" step="1"/>
+        <div class="fcrow">
+          <div><label>Faith (+)</label><input id="faith" type="number" min="-10" max="10" value="0"/></div>
+          <div class="small" style="align-self:center;text-align:center">Represents the divine balance — Corruption ⇄ Faith</div>
+          <div><label>Corruption (−)</label><input id="corruption" type="number" min="-10" max="10" value="0"/></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Lye (ᒧ) Ledger</h3>
+      <div class="grid3">
+        <div class="stat"><b id="lyeK">0K</b><span class="kpi">Kaer</span></div>
+        <div class="stat"><b id="lyeIr">0Ir</b><span class="kpi">Iro (10K)</span></div>
+        <div class="stat"><b id="lyeG">0G</b><span class="kpi">Gilt (5Ir)</span></div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label>Adjust K</label><input type="number" id="deltaK" value="0"/></div>
+        <button id="applyK">Apply</button>
+      </div>
+      <div class="small" style="margin-top:8px">Enter positive to add or negative to spend. Ir and G auto-calc (10K→1Ir, 5Ir→1G).</div>
+    </div>
+
+    <div class="panel">
+      <h3>Settlement</h3>
+      <div class="grid2">
+        <div>
+          <label>Region</label>
+          <select id="regionSelect"></select>
+        </div>
+        <div>
+          <label>Tier</label>
+          <select id="tierSelect">
+            <option value="camp">Camp</option>
+            <option value="town">Town</option>
+            <option value="city">City</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px">
+        <label>Fate Tag (if known)</label>
+        <input id="fateTag" type="text" placeholder="e.g., Blessed Land, Rich Veins, Cursed Shrine"/>
+      </div>
+      <div style="margin-top:8px">
+        <label>Settlement Notes</label>
+        <textarea id="settlementNotes" placeholder="Routes, ownership, buffs, risks..."></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Gear</h3>
+      <textarea id="gear" placeholder="List gear, relics, materials..."></textarea>
+    </div>
+  </aside>
+
+  <main>
+    <section class="card">
+      <div class="hd">
+        <div><b>World Clock</b> <span class="small">Each World Turn = 1 Week. Every 4 Weeks → +1 Month.</span></div>
+        <div class="row">
+          <span class="pill">Week: <span id="week">1</span></span>
+          <span class="pill">Month: <span id="month">1</span></span>
+          <button id="endWeek" class="primary">End Week</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="small">This tracker keeps time only; World Events and Alpha movement are resolved by ChatGM.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd"><b>Chronicle</b><span class="small">Latest entries append at the bottom</span></div>
+      <div class="bd">
+        <div class="row" style="margin-bottom:10px">
+          <input id="noteInput" type="text" placeholder="Quick note (e.g., 'P1: Trade +5K; Fate Flip: Positive')"/>
+          <button id="addNote">Add</button>
+          <button id="timestampNote">Add w/ Timestamp</button>
+          <button id="copyHUD">Copy One-line HUD</button>
+        </div>
+        <div id="log" class="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd"><b>Race Reference (quick)</b><span class="small">First-line synergies</span></div>
+      <div class="bd small" id="raceRef"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/** v2.2 — adds numeric scale above Faith/Corruption slider; keeps all v2.1 systems **/
+const DATA = {
+  races:[ 'Adkin', 'Vekin', 'Arbel', 'Korkain', 'Gogaia', 'Elydrin', 'Serephi' ],
+  regions:{
+    adkin:'Adkin Plains', korkain:'Korkain Deserts', arbel:'Arbel Mountains',
+    vekin:'Vekin Forests', gogaia:'Gogaia Highlands', elydrin:'Elydrin Wastes', serephi:'Serephi Sanctums'
+  },
+  presets:{
+    'Adkin':   { buff:`Covenant Smithing • Iro synergy\n• Pray +2 Faith at Adkin Altars (regional)\n• First monthly victory: +1 Faith\n• Trade in holy lands: Iro items +1 Rep\n• Sanctuary Rest: +3 Hearts, +1 Faith`, combat:`Balanced • Favored: Iro/Serephic\n• Guard first hit/round if Faith ≥ +5\n• Iro: +1 Heart on crit\n• Role: frontline / prayer` },
+    'Vekin':   { buff:`Lightcraft & Purification\n• Sanctuaries: +1 to Pray & Work (Esh’Davar)\n• Purify Gilt → Serephic (Pray d8 + Work d12 + 10 Lye)\n• Rootwood: heal +1 Heart on crit (sunlight)`, combat:`Gracewarden • Favored: Rootwood/Serephic\n• Bows, staves, relic tools\n• Faithful play: +1 Pray in holy places\n• Role: healer/cleanser` },
+    'Arbel':   { buff:`Stonebinding & Mints\n• Work at Arbel Shrines: +1 Faith instead of Lye\n• Kaer gear: +1 durability (ignore first decay)\n• Coin mint mastery (K → Ir → G)`, combat:`Bulwark crafter • Favored: Kaer/Iro\n• Medium/Heavy armor\n• Role: tank/crafter/economy` },
+    'Korkain': { buff:`Flameforging & Ambition\n• Gilt gear: +2 damage; +1 Corruption after combat if unpurified\n• Abyssal rites available; black-market Trade +Lye\n• Redemption at Korkain Pyres (no penalty)`, combat:`Aggressor • Favored: Gilt/Draikonic\n• Abyssal ≤ −5: +1 Heart dealt and taken\n• Draikonic: +1 Heart + Burn (1 Heart/round)\n• Role: DPS/pressure` },
+    'Gogaia':  { buff:`Vowcraft & Judgment\n• Obelisks: absorb −1 global Corruption/Month if purified\n• Vowcraft: negate first Break each combat\n• Regional Faith baseline +1`, combat:`Breaker & shield • Favored: Elydrin/Kaer/Iro\n• Heavy/Relic focus\n• Role: off-tank/control` },
+    'Elydrin': { buff:`Rune Alchemy & Memory\n• Ruins: +1 to Work & Trade\n• Elydrin Stone: +2 Faith vs Abyssal; awakens at Corruption ≥ 8\n• Mirror Sancta: double Pray success, −1 Faith on fail`, combat:`Skirmisher/prophet • Favored: Elydrin/Draikonic\n• Faith React: 18–19 = Miracle (+1 Faith, +1 Heart dmg)\n• Role: striker/utility` },
+    'Serephi': { buff:`Divine Attunement\n• +1 Faith baseline; resist fear checks\n• Aid rituals strengthen allies’ Pray outcomes`, combat:`Radiant ward • Favored: Serephic/Rootwood\n• Support, mitigation, cleansing\n• Role: guardian/support` }
+  }
+};
+
+const S = {
+  name:'', race:DATA.races[0],
+  raceBuff:'', raceCombat:'',
+  hp:6, rep:0, influence:0,
+  faith:0, corruption:0, fc:0,
+  k:0,
+  region:'adkin', tier:'camp', fateTag:'', settlementNotes:'',
+  week:1, month:1, turnsThisMonth:0,
+  gear:'', notes:[]
+};
+
+// DOM
+const nameInput = document.getElementById('nameInput');
+const raceSelect = document.getElementById('raceSelect');
+const fillRace = document.getElementById('fillRace');
+const raceBuff = document.getElementById('raceBuff');
+const raceCombat = document.getElementById('raceCombat');
+const hp = document.getElementById('hp');
+const rep = document.getElementById('rep');
+const influence = document.getElementById('influence');
+const faith = document.getElementById('faith');
+const corruption = document.getElementById('corruption');
+const fcSlider = document.getElementById('fcSlider');
+const fcScale = document.getElementById('fcScale');
+const lyeK = document.getElementById('lyeK');
+const lyeIr = document.getElementById('lyeIr');
+const lyeG = document.getElementById('lyeG');
+const deltaK = document.getElementById('deltaK');
+const applyK = document.getElementById('applyK');
+const regionSelect = document.getElementById('regionSelect');
+const tierSelect = document.getElementById('tierSelect');
+const fateTag = document.getElementById('fateTag');
+const settlementNotes = document.getElementById('settlementNotes');
+const gear = document.getElementById('gear');
+const weekEl = document.getElementById('week');
+const monthEl = document.getElementById('month');
+const endWeek = document.getElementById('endWeek');
+const logEl = document.getElementById('log');
+const noteInput = document.getElementById('noteInput');
+const addNote = document.getElementById('addNote');
+const timestampNote = document.getElementById('timestampNote');
+const copyHUD = document.getElementById('copyHUD');
+const raceRef = document.getElementById('raceRef');
+
+// populate selects
+DATA.races.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;raceSelect.appendChild(o);});
+Object.entries(DATA.regions).forEach(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;regionSelect.appendChild(o);});
+
+function addLog(text){
+  const div = document.createElement('div'); div.className='entry'; 
+  div.textContent = text;
+  logEl.appendChild(div); // chronological
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function renderNotes(){ logEl.innerHTML=''; S.notes.forEach(n => addLog(n)); }
+function renderRaceRef(){
+  const lines = Object.entries(DATA.presets).map(([name,p])=>{
+    const first = p.buff.split('\\n')[0];
+    return `• ${name}: ${first}`;
+  }).join('<br/>');
+  raceRef.innerHTML = lines;
+}
+
+function updateLyeLabels(){
+  lyeK.textContent = `${S.k}K`;
+  const IR = Math.floor(S.k/10);
+  const G  = Math.floor(IR/5);
+  lyeIr.textContent = `${IR}Ir`;
+  lyeG.textContent  = `${G}G`;
+}
+
+// === Faith/Corruption ===
+function buildScale(){
+  fcScale.innerHTML='';
+  for(let v=-10; v<=10; v++){
+    const span = document.createElement('span');
+    span.textContent = (v>0? '+'+v : v);
+    span.dataset.val = v;
+    fcScale.appendChild(span);
+  }
+}
+function updateScale(){
+  const children = fcScale.children;
+  for(let i=0;i<children.length;i++){
+    const el = children[i];
+    el.className = ''; // reset
+    const v = parseInt(el.dataset.val,10);
+    if(v === S.fc){
+      el.classList.add('active');
+      if(v>0) el.classList.add('faith');
+      else if(v<0) el.classList.add('corr');
+      else el.classList.add('neutral');
+    }
+  }
+}
+function syncFCFromSlider(){
+  const v = parseInt(fcSlider.value||'0',10);
+  const old = S.fc;
+  S.fc = v;
+  if(v>=0){ S.faith = v; S.corruption = 0; }
+  else{ S.faith = 0; S.corruption = v; }
+  faith.value = S.faith;
+  corruption.value = S.corruption;
+  if(Math.abs(v-old)>=2){
+    S.notes.push(`[W${S.week}/M${S.month}] ` + (v>=0? `Faith rises to +${v}` : `Corruption deepens to ${v}`));
+    renderNotes();
+  }
+  tintSlider(); updateScale();
+}
+function syncSliderFromFields(){
+  let f = parseInt(faith.value||'0',10);
+  let c = parseInt(corruption.value||'0',10);
+  if(isNaN(f)) f=0; if(isNaN(c)) c=0;
+  const old = S.fc;
+  if(f>0){ S.fc=f; fcSlider.value=f; S.faith=f; S.corruption=0; }
+  else if(c<0){ S.fc=c; fcSlider.value=c; S.faith=0; S.corruption=c; }
+  else{ S.fc=0; fcSlider.value=0; S.faith=0; S.corruption=0; }
+  if(Math.abs(S.fc-old)>=2){
+    S.notes.push(`[W${S.week}/M${S.month}] ` + (S.fc>=0? `Faith shifts to +${S.fc}` : `Corruption shifts to ${S.fc}`));
+    renderNotes();
+  }
+  tintSlider(); updateScale();
+}
+function tintSlider(){
+  const v = S.fc;
+  let glow = v>0? '0 0 12px rgba(74,183,255,.55)' : (v<0? '0 0 12px rgba(185,49,49,.55)':'0 0 8px rgba(231,217,168,.45)');
+  fcSlider.style.boxShadow = glow;
+}
+
+function updateUI(){
+  nameInput.value = S.name; raceSelect.value=S.race; raceBuff.value=S.raceBuff; raceCombat.value=S.raceCombat;
+  hp.value=S.hp; rep.value=S.rep; influence.value=S.influence;
+  faith.value=S.faith; corruption.value=S.corruption; fcSlider.value=S.fc; tintSlider(); updateScale();
+  updateLyeLabels();
+  regionSelect.value = S.region; tierSelect.value=S.tier; fateTag.value=S.fateTag; settlementNotes.value=S.settlementNotes;
+  gear.value=S.gear; weekEl.textContent=S.week; monthEl.textContent=S.month;
+  renderNotes(); renderRaceRef();
+}
+
+// Bindings
+nameInput.addEventListener('input', e=>S.name=e.target.value);
+raceSelect.addEventListener('change', e=>S.race=e.target.value);
+fillRace.addEventListener('click', ()=>{
+  const p = DATA.presets[S.race]; if(!p) return;
+  S.raceBuff = p.buff; S.raceCombat = p.combat; updateUI(); addLog(`Applied race preset: ${S.race}`);
+});
+raceBuff.addEventListener('input', e=>S.raceBuff=e.target.value);
+raceCombat.addEventListener('input', e=>S.raceCombat=e.target.value);
+hp.addEventListener('input', e=>S.hp=parseInt(e.target.value||'0',10));
+rep.addEventListener('input', e=>S.rep=parseInt(e.target.value||'0',10));
+influence.addEventListener('input', e=>S.influence=parseInt(e.target.value||'0',10));
+
+faith.addEventListener('input', syncSliderFromFields);
+corruption.addEventListener('input', syncSliderFromFields);
+fcSlider.addEventListener('input', syncFCFromSlider);
+
+applyK.addEventListener('click', ()=>{
+  const v = parseInt(deltaK.value||'0',10); if(isNaN(v)) return;
+  S.k = Math.max(0, S.k + v); updateLyeLabels();
+  const sign = v>=0? '+'+v : v;
+  S.notes.push(`[W${S.week}/M${S.month}] Lye K ${sign} → now ${S.k}K (${Math.floor(S.k/10)}Ir/${Math.floor(Math.floor(S.k/10)/5)}G)`); renderNotes();
+});
+
+regionSelect.addEventListener('change', e=>S.region=e.target.value);
+tierSelect.addEventListener('change', e=>S.tier=e.target.value);
+fateTag.addEventListener('input', e=>S.fateTag=e.target.value);
+settlementNotes.addEventListener('input', e=>S.settlementNotes=e.target.value);
+gear.addEventListener('input', e=>S.gear=e.target.value);
+
+endWeek.addEventListener('click', ()=>{
+  S.week += 1; S.turnsThisMonth += 1;
+  if(S.turnsThisMonth >= 4){ S.turnsThisMonth = 0; S.month += 1; S.notes.push(`[W${S.week-1}] Month advances → M${S.month}`); }
+  updateUI();
+});
+
+addNote.addEventListener('click', ()=>{
+  const t = noteInput.value.trim(); if(!t) return;
+  S.notes.push(t); noteInput.value=''; renderNotes();
+});
+timestampNote.addEventListener('click', ()=>{
+  const t = noteInput.value.trim(); if(!t) return; const stamp = new Date().toLocaleString();
+  S.notes.push(`[${stamp}] ${t}`); noteInput.value=''; renderNotes();
+});
+copyHUD.addEventListener('click', async ()=>{
+  const line = `[W${S.week}/M${S.month}] ${S.name||'Summoned'} — HP ${S.hp} • Rep ${S.rep} • F/C ${S.fc} • Lye ${S.k}K/${Math.floor(S.k/10)}Ir/${Math.floor(Math.floor(S.k/10)/5)}G • @${DATA.regions[S.region]}`;
+  try{ await navigator.clipboard.writeText(line); addLog('HUD copied.'); }catch{ addLog(line); }
+});
+
+// Save/Load/Reset/Export
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  localStorage.setItem('lycithia-tracker-v22', JSON.stringify(S)); addLog('Saved.');
+});
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  const raw = localStorage.getItem('lycithia-tracker-v22'); if(!raw){ addLog('No save found.'); return; }
+  Object.assign(S, JSON.parse(raw)); updateUI(); addLog('Loaded.');
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  const keepName = S.name, keepRace = S.race, keepRegion=S.region, keepTier=S.tier;
+  Object.assign(S, {name:keepName, race:keepRace, raceBuff:'', raceCombat:'', hp:6, rep:0, influence:0,
+                    faith:0, corruption:0, fc:0, k:0, region:keepRegion, tier:keepTier,
+                    fateTag:'', settlementNotes:'', week:1, month:1, turnsThisMonth:0, gear:'', notes:[]});
+  updateUI(); addLog('Reset (identity preserved).');
+});
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const text = S.notes.join('\\n');
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='Lycithia_Chronicle.txt'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+});
+
+// boot
+(function boot(){
+  buildScale();
+  // initial render
+  raceSelect.value = S.race;
+  regionSelect.value = S.region;
+  updateUI();
+})();
+</script>
+</body>
+</html>
